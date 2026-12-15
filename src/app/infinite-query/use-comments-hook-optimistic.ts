@@ -17,9 +17,12 @@ export default function useCreateCommentMutationOptimistic() {
     mutationFn: (newComment: { text: string }) =>
       postData<{ comment: Comment }>("api/comments", newComment),
 
+        // Handle optimistic updates
     onMutate: async (newCommentData) => {
+      // Cancel any outgoing refetches to avoid them overwriting our optimistic update
       await queryClient.cancelQueries({ queryKey });
 
+      // Snapshot the previous value for rollback in case of error
       const previousData =
         queryClient.getQueryData<
           InfiniteData<CommentsResponse, number | undefined>
